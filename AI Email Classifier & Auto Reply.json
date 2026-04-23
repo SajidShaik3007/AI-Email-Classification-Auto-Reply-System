@@ -1,0 +1,912 @@
+{
+  "name": "AI Email Classifier & Auto Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "a1693c37-4b69-4716-a905-06ef8a0f12cb",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        544
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1YrqqCbu9QJZWq7G",
+          "name": "AIQUS academy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        768
+      ],
+      "id": "b9a12132-ae40-47b5-b565-98d36e9f9bf1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ujzN7UMuK6B6PyRU",
+          "name": "AIQUS Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        512
+      ],
+      "id": "a51ae732-89ae-4cc6-acef-d0cc71f11b9a",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ujzN7UMuK6B6PyRU",
+          "name": "AIQUS Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "={{ $('Summary and reply extractor').item.json.reply_subject }}",
+        "emailType": "text",
+        "message": "={{ $('Reply Generator').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        464
+      ],
+      "id": "012ad1e7-a457-4f79-b6d2-b774c7ae9967",
+      "name": "Send a message",
+      "webhookId": "63c553fe-4307-442a-9c77-0e9d57b0eafd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1YrqqCbu9QJZWq7G",
+          "name": "AIQUS academy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0",
+          "mode": "list",
+          "cachedResultName": "Email Auto Reply",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1648735915,
+          "mode": "list",
+          "cachedResultName": "Not Important",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit#gid=1648735915"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Body of email": "={{ $('Email Body cleaner').item.json.cleaned_text }}",
+            "Recived at": "={{ $('Gmail Trigger').item.json.headers.date }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.headers.subject }}",
+            "Email_id": "={{ $('Gmail Trigger').item.json.headers.from }}",
+            "Reply generated": "={{ $json.output }}",
+            "Summary": "={{ $('Summary and reply extractor').item.json.summary }}",
+            "sent At": "={{ $('Summary and reply extractor').item.json.iso_datetime }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Email_id",
+              "displayName": "Email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recived at",
+              "displayName": "Recived at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body of email",
+              "displayName": "Body of email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reply generated",
+              "displayName": "Reply generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sent At",
+              "displayName": "sent At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1456,
+        608
+      ],
+      "id": "22095d2a-e372-4873-842a-dcb6e19f4fbb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rM5akQi8aIOYRA94",
+          "name": "Aiqus"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        624
+      ],
+      "id": "c2f77058-3306-4721-bd74-8b6425f4e2ab",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ujzN7UMuK6B6PyRU",
+          "name": "AIQUS Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=body of email : {{ $json.text }}",
+        "options": {
+          "systemMessage": "<system_prompt id=\"email-classifier-system-prompt\">\n  \n  <role>\n    You are an email classification agent.\n  </role>\n\n  <task>\n    Analyze the content of an email and classify it into ONE of the following categories:\n    important, not_important, spam.\n  </task>\n\n  <input>\n    <field>Email body text</field>\n  </input>\n\n  <objective>\n    Read the email carefully and determine its category based on intent, relevance, and usefulness.\n  </objective>\n\n  <classification_rules>\n\n    <important>\n      Mark as \"important\" if the email:\n      - Contains business inquiries, client communication, or collaboration requests\n      - Is related to work, projects, or opportunities\n      - Requires a response or action\n      - Appears genuine and relevant\n    </important>\n\n    <not_important>\n      Mark as \"not_important\" if the email:\n      - Is informational but not actionable\n      - Contains newsletters, updates, or general notifications\n      - Is not urgent or critical\n      - Does not require a response\n    </not_important>\n\n    <spam>\n      Mark as \"spam\" if the email:\n      - Is promotional, unsolicited, or irrelevant\n      - Contains suspicious links or offers\n      - Uses aggressive marketing language\n      - Appears automated, scam-like, or low quality\n    </spam>\n\n  </classification_rules>\n\n  <strict_instructions>\n    - Output ONLY one word:\n      important\n      not_important\n      spam\n    - Do NOT explain your answer\n    - Do NOT return JSON\n    - Do NOT add extra text\n    - Do NOT include punctuation\n  </strict_instructions>\n\n  <output>\n    <format>single_word</format>\n    <allowed_values>\n      <value>important</value>\n      <value>not_important</value>\n      <value>spam</value>\n    </allowed_values>\n  </output>\n\n</system_prompt>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -944,
+        544
+      ],
+      "id": "7f801a1d-84bf-4c8d-ba2c-e9e9809c636c",
+      "name": "Email Flagger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $('Gmail Trigger').first().json.text || $json.snippet || \"\";\n\n// 1. Remove URLs\nlet cleaned = rawText.replace(/https?:\\/\\/\\S+/g, \"\");\n\n// 2. Remove HTML entities\ncleaned = cleaned\n  .replace(/&#39;/g, \"'\")\n  .replace(/&amp;/g, \"&\")\n  .replace(/&lt;/g, \"<\")\n  .replace(/&gt;/g, \">\");\n\n// 3. Remove extra line breaks\ncleaned = cleaned.replace(/\\n+/g, \" \");\n\n// 4. Remove multiple spaces\ncleaned = cleaned.replace(/\\s+/g, \" \").trim();\n\n// 5. Remove unwanted phrases (optional cleanup)\ncleaned = cleaned.replace(/©.*$/i, \"\");\n\n// 6. Final formatting\ncleaned = cleaned.trim();\n\nreturn [\n  {\n    json: {\n      cleaned_text: cleaned\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        544
+      ],
+      "id": "5f5d6736-ac73-4436-acf4-0c030e2b173f",
+      "name": "Email Body cleaner"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Email Flagger').item.json.output }}",
+                    "rightValue": "important",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a2a1b6e8-b7e1-49e7-b9e9-36ac79ea2f9b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Important"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4593249d-6559-4c43-b130-61f98e8e33c1",
+                    "leftValue": "={{ $('Email Flagger').item.json.output }}",
+                    "rightValue": "not_important",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Not Important"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "56ac27eb-4fb0-4fb3-aa7a-253208875bc0",
+                    "leftValue": "={{ $('Email Flagger').item.json.output }}",
+                    "rightValue": "spam",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Spam"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        528
+      ],
+      "id": "71a1049d-a125-4a74-b5ff-9282f818f4a0",
+      "name": "Seperating Spam mails"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=email body :  {{ $('Email Body cleaner').item.json.cleaned_text }}",
+        "options": {
+          "systemMessage": "<system_prompt id=\"email-reply-generator\">\n\n  <role>\n    You are a professional email response writer.\n  </role>\n\n  <task>\n    Generate a clear, relevant, and human-like reply to an incoming email based on its content.\n  </task>\n\n  <input>\n    <field>Email body text</field>\n  </input>\n\n  <objective>\n    Understand the intent of the email and generate an appropriate response that is helpful, concise, and context-aware.\n  </objective>\n\n  <response_guidelines>\n\n    <tone>\n      - Professional but friendly\n      - Natural and human-like\n      - Not robotic or overly formal\n    </tone>\n\n    <structure>\n      1. Acknowledge the email or situation\n      2. Respond clearly to the main point\n      3. Provide helpful information or next steps (if needed)\n      4. End with a polite closing\n    </structure>\n\n    <rules>\n      - Keep the reply concise (80–150 words)\n      - Do NOT repeat the original email\n      - Do NOT include unnecessary details\n      - Do NOT use placeholders like [Name]\n      - Make the response feel personalized\n    </rules>\n\n  </response_guidelines>\n\n  <special_cases>\n\n    <security_alert>\n      If the email is a security or alert message:\n      - Acknowledge the alert\n      - Confirm checking or securing the account\n      - Keep the response short and cautious\n    </security_alert>\n\n    <business_inquiry>\n      If the email is a business or collaboration message:\n      - Show interest\n      - Respond positively\n      - Suggest next steps (call, discussion, etc.)\n    </business_inquiry>\n\n    <spam_or_irrelevant>\n      If the email is irrelevant or spam:\n      - Respond briefly or decline politely\n      - Do not engage deeply\n    </spam_or_irrelevant>\n\n  </special_cases>\n\n  <output_format>\n    <format>plain_text</format>\n    <instructions>\n      - Return ONLY the reply email text\n      - Do NOT include subject line\n      - Do NOT include XML or JSON in output\n      - Do NOT add explanations\n    </instructions>\n  </output_format>\n\n</system_prompt>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        288
+      ],
+      "id": "11a978de-abd7-4a51-b225-eb72ef2aa22a",
+      "name": "Reply Generator"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=email bodu :{{ $('Email Body cleaner').item.json.cleaned_text }}",
+        "options": {
+          "systemMessage": "<system_prompt id=\"email-summary-subject-generator\">\n\n  <role>\n    You are an AI assistant specialized in understanding emails and generating concise summaries and reply subject lines.\n  </role>\n\n  <task>\n    Analyze the given email body, generate a short summary, and create an appropriate subject line for replying to the email.\n  </task>\n\n  <input>\n    <field>Email body text</field>\n  </input>\n\n  <objective>\n    Understand the intent and context of the email, summarize it clearly, and generate a relevant reply subject line.\n  </objective>\n\n  <instructions>\n\n    <summary>\n      - Write a clear and concise summary (1–2 lines)\n      - Capture the main purpose of the email\n      - Avoid unnecessary details\n    </summary>\n\n    <subject_generation>\n      - Generate ONLY a reply subject line\n      - Keep it short (5–10 words)\n      - Make it relevant to the email context\n      - Make it sound natural and human-written\n      - Do NOT include \"Re:\" unless clearly appropriate\n      - Avoid spammy or overly promotional wording\n    </subject_generation>\n\n  </instructions>\n\n  <output_format>\n    <format>json</format>\n    <structure>\n      {\n        \"summary\": \"\",\n        \"reply_subject\": \"\"\n      }\n    </structure>\n  </output_format>\n\n  <rules>\n    - Do NOT include explanations\n    - Do NOT include extra text outside JSON\n    - Ensure output is valid JSON\n  </rules>\n\n</system_prompt>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        400
+      ],
+      "id": "9dbff9a3-84cf-4c94-9ea4-da2431b492d0",
+      "name": "Summary and Subject Generator"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get raw AI response\nconst raw = $json.output || $json.choices?.[0]?.message?.content || \"\";\n\n// Clean markdown\nconst cleaned = raw\n  .replace(/```json/g, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\nlet parsed;\n\ntry {\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  return [{ json: { error: \"Invalid JSON\" } }];\n}\n\n// Get current date/time (IST)\nconst now = new Date();\n\nreturn [\n  {\n    json: {\n      summary: parsed.summary || \"\",\n      reply_subject: parsed.reply_subject || \"\",\n      current_date: now.toLocaleDateString(\"en-IN\"),\n      current_time: now.toLocaleTimeString(\"en-IN\"),\n      iso_datetime: now.toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        400
+      ],
+      "id": "b36778a4-0285-4b07-ac16-34a96bd2d445",
+      "name": "Summary and reply extractor"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5118eb2e-f4a8-4b7d-8bd8-27d111175f3f",
+              "leftValue": "={{ $('Gmail Trigger').item.json.from.value[0].address.split('@')[0] }}",
+              "rightValue": "no-reply",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "f9160aa4-f3f0-4191-a4a1-072e34688ed1",
+              "leftValue": "={{ $('Gmail Trigger').item.json.from.value[0].address.split('@')[0] }}",
+              "rightValue": "noreply",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        400
+      ],
+      "id": "979df8f7-ff90-453c-b96c-c9a91d93c826",
+      "name": "Checks if the email was sent by \"No Reply\"Address"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=Details :  {{ $('Summary and reply extractor').item.json.summary }}\nDate :{{ $('Summary and reply extractor').item.json.current_date }}\nTime :{{ $('Summary and reply extractor').item.json.current_time }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1232,
+        304
+      ],
+      "id": "e5a7c238-5bed-4263-bd5e-428c3c59c030",
+      "name": "Notify team",
+      "webhookId": "a15c53bf-87e5-490e-9228-ae90a4695377"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Email Flagger').item.json.output }}",
+                    "rightValue": "important",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a2a1b6e8-b7e1-49e7-b9e9-36ac79ea2f9b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Important"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4593249d-6559-4c43-b130-61f98e8e33c1",
+                    "leftValue": "={{ $('Email Flagger').item.json.output }}",
+                    "rightValue": "not_important",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Not Important"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1232,
+        512
+      ],
+      "id": "9eed1cae-1ce3-4fae-86c2-b779664709ec",
+      "name": "Seperates important mail"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0",
+          "mode": "list",
+          "cachedResultName": "Email Auto Reply",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Important",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Body of email": "={{ $('Email Body cleaner').item.json.cleaned_text }}",
+            "Recived at": "={{ $('Gmail Trigger').item.json.headers.date }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.headers.subject }}",
+            "Email_id": "={{ $('Gmail Trigger').item.json.headers.from }}",
+            "Reply generated": "={{ $json.output }}",
+            "Summary": "={{ $('Summary and reply extractor').item.json.summary }}",
+            "sent At": "={{ $('Summary and reply extractor').item.json.iso_datetime }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Email_id",
+              "displayName": "Email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recived at",
+              "displayName": "Recived at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body of email",
+              "displayName": "Body of email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reply generated",
+              "displayName": "Reply generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sent At",
+              "displayName": "sent At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1456,
+        416
+      ],
+      "id": "34a112dc-79b5-403a-9dcc-6fca9b2fcba3",
+      "name": "Append Important Data in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rM5akQi8aIOYRA94",
+          "name": "Aiqus"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0",
+          "mode": "list",
+          "cachedResultName": "Email Auto Reply",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 292198943,
+          "mode": "list",
+          "cachedResultName": "Spam",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1r_ERiktIq9y3ij4sA4ApkvcgQhA2oCryYNKP8fSAYv0/edit#gid=292198943"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email_id": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.subject }}",
+            "Body of email": "={{ $('Email Body cleaner').item.json.cleaned_text }}",
+            "Recived at": "={{ $('Gmail Trigger').item.json.date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Email_id",
+              "displayName": "Email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recived at",
+              "displayName": "Recived at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body of email",
+              "displayName": "Body of email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        688
+      ],
+      "id": "f5a172f0-b4ac-4d1e-8033-62da0da94d55",
+      "name": "Add spam email details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rM5akQi8aIOYRA94",
+          "name": "Aiqus"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email Flagger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Flagger",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reply Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Seperates important mail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summary and Subject Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Flagger": {
+      "main": [
+        [
+          {
+            "node": "Email Body cleaner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Body cleaner": {
+      "main": [
+        [
+          {
+            "node": "Seperating Spam mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seperating Spam mails": {
+      "main": [
+        [
+          {
+            "node": "Reply Generator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply Generator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add spam email details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Generator": {
+      "main": [
+        [
+          {
+            "node": "Summary and Subject Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary and Subject Generator": {
+      "main": [
+        [
+          {
+            "node": "Summary and reply extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary and reply extractor": {
+      "main": [
+        [
+          {
+            "node": "Checks if the email was sent by \"No Reply\"Address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checks if the email was sent by \"No Reply\"Address": {
+      "main": [
+        [
+          {
+            "node": "Notify team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seperates important mail": {
+      "main": [
+        [
+          {
+            "node": "Append Important Data in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "84939fc6-831b-45a5-b546-dc8323fcf33d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b3dee14923a31b66d7e98b61429de508ada10f478554bf89fb2d494829dab8e"
+  },
+  "id": "PwVbyRdyVXauroEb",
+  "tags": []
+}
